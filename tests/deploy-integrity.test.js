@@ -41,3 +41,17 @@ test('every element selected by id in page scripts exists in the matching page',
     for (const id of used) assert.ok(ids.has(id), `${js} selects #${id} but ${html} has no such id`);
   }
 });
+
+test('the VOID model is deployed and stays web-sized', () => {
+  const model = join(root, 'models', 'void.glb');
+  assert.ok(existsSync(model), 'out/models/void.glb is missing');
+  assert.ok(statSync(model).size < 2 * 1024 * 1024, 'VOID model is over 2 MB; re-run the glTF optimisation');
+});
+
+test('every page loads the shared motion module and the import map before the companion', () => {
+  const analyze = readFileSync(join(root, 'analyze.html'), 'utf8');
+  assert.ok(analyze.indexOf('importmap') < analyze.indexOf('void-companion.js'), 'import map must precede the companion script');
+  for (const page of ['index.html', 'analyze.html', 'cinema.html']) {
+    assert.ok(readFileSync(join(root, page), 'utf8').includes('motion.js'), `${page} does not load motion.js`);
+  }
+});

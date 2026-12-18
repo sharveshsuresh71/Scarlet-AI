@@ -1,92 +1,197 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08070b">
-<title>SCARLET AI — Investigation Command</title>
-<meta name="description" content="Evidence-led website deception investigation with SCARLET AI and VOID.">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Investigate deceptive design, consent asymmetry and accessibility barriers. Every finding comes with evidence.">
+  <title>Investigate · SCARLET AI</title>
+  <script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"
+} }
+</script>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="console">
+<div class="curtain" aria-hidden="true"><span class="curtain-mark">S</span></div>
+<div class="progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
+
 <header class="top">
-  <a class="logo" href="index.html"><span class="logo-mark">S</span> SCARLET <small>AI</small></a>
-  <nav><a href="index.html">Home</a><a href="analyze.html" aria-current="page">Investigate</a><a href="cinema.html">Cinema Lab</a></nav>
-  <span class="system-state"><i></i> LOCAL ENGINE READY</span>
+  <a class="logo" href="index.html"><span class="logo-mark">S</span><span>SCARLET</span></a>
+  <nav aria-label="Primary">
+    <a href="index.html">Home</a>
+    <a href="analyze.html" aria-current="page">Investigate</a>
+    <a href="cinema.html">Cinema Lab</a>
+  </nav>
+  <span class="status-chip"><i aria-hidden="true"></i>Local engine ready</span>
 </header>
-<main id="main">
-  <section class="command-hero">
+
+<main id="main" class="studio">
+
+  <section class="hero-row">
     <div class="hero-copy">
-      <p class="eyebrow"><span></span> SCARLET INTELLIGENCE / 01</p>
-      <h1>See what the interface<br><em>doesn't tell you.</em></h1>
-      <p class="lede">Investigate deceptive design patterns, consent asymmetry and obstructive user journeys. Every signal includes evidence, confidence and a verification path.</p>
-      <div class="hero-tags"><span>15+ pattern signals</span><span>DOM inspection</span><span>Evidence-first reports</span></div>
+      <p class="eyebrow">Investigation console</p>
+      <h1>See what the interface<br><em>doesn’t tell you.</em></h1>
+      <p class="lede">Paste the screen you are worried about. SCARLET lists the pressure points it finds, shows the exact text behind each one, and explains them in plain language.</p>
+      <ul class="hero-tags" aria-label="Capabilities">
+        <li>16 pattern rules</li>
+        <li>Accessibility checks</li>
+        <li>Evidence story</li>
+      </ul>
     </div>
-    <div class="cell-orb-wrap" aria-label="Live 3D cell orb representing SCARLET intelligence">
-      <div class="orb-aura"></div><canvas id="cellOrb3d" aria-label="Interactive 3D cell orb"></canvas>
-      <div class="orb-label"><b>SCARLET CORE</b><span>LIVE / ADAPTIVE INTELLIGENCE</span></div>
-      <div class="orb-chip orb-chip-a"><i></i> SIGNALS CONNECTED</div><div class="orb-chip orb-chip-b">01 — DISCOVER</div>
+
+    <div class="companion" id="companion">
+      <canvas id="void3d" tabindex="0" aria-label="VOID, a movable 3D companion. Drag to turn it. When focused, arrow keys or WASD move it. Enter or click waves hello."></canvas>
+      <div class="companion-status" id="voidStatus" role="status">Loading VOID…</div>
+      <div class="companion-bar">
+        <div><b>VOID</b><span>Drag to turn · arrows to move</span></div>
+        <button id="voidWave" class="ghost" type="button">Wave hello</button>
+      </div>
+      <p id="voidMood" class="void-mood" aria-live="polite">Ready to help</p>
     </div>
   </section>
 
   <section class="panel scan-panel" aria-labelledby="scanTitle">
-    <div class="section-head"><div><p class="eyebrow">01 / TARGET INPUT</p><h2 id="scanTitle">Start an investigation</h2></div><span class="panel-index">SCN—001</span></div>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Step 1 · Input</p>
+        <h2 id="scanTitle">Start an investigation</h2>
+      </div>
+    </div>
     <form id="form" novalidate>
-      <label for="url">Target website <span>OPTIONAL FOR PASTED CONTENT</span></label>
-      <input id="url" type="url" placeholder="https://example.com/checkout" autocomplete="url">
-      <label for="text">Page text or HTML <span>REQUIRED FOR LOCAL ANALYSIS</span></label>
-      <textarea id="text" rows="7" placeholder="Paste visible page text or sanitized HTML from the consent, signup, checkout or cancellation flow..."></textarea>
-      <p class="hint">A URL alone is not fetched by this local browser scanner. Paste the page content, or configure a trusted SCARLET API that safely fetches it. Remove personal and payment information before pasting.</p>
+      <div class="field">
+        <label for="url">Website address <span class="opt">optional</span></label>
+        <input id="url" type="url" placeholder="https://example.com/checkout" autocomplete="url">
+        <p class="hint">Used as a label in your report. Pages are not fetched from this address.</p>
+      </div>
+      <div class="field">
+        <label for="text">Page text or HTML <span class="opt">required</span></label>
+        <textarea id="text" rows="8" placeholder="Paste the visible text or sanitized HTML from the consent, signup, checkout or cancellation screen."></textarea>
+        <p class="hint">Remove personal and payment details before pasting. The analysis runs in your browser.</p>
+      </div>
+
       <details class="api">
-        <summary>Connect SCARLET AI analysis backend</summary>
-        <label for="apiBase">Backend base URL</label><input id="apiBase" type="url" placeholder="https://your-scarlet-api.example.com">
-        <p class="hint">Optional. The frontend calls <code>/api/v1/analyze</code>. Keep provider secrets on your server, never in this page.</p>
+        <summary>Connect an analysis backend (optional)</summary>
+        <div class="field">
+          <label for="apiBase">Backend base URL</label>
+          <input id="apiBase" type="url" placeholder="https://your-scarlet-api.example.com">
+          <p class="hint">The console calls <code>/api/v1/analyze</code>. Keep provider keys on your server, never in this page.</p>
+        </div>
       </details>
+
       <div class="form-footer">
-        <label class="toggle"><input type="checkbox" id="useAi"><span class="toggle-ui"></span><span>Include AI-assisted review</span></label>
-        <button type="submit" id="run"><span>Run investigation</span><b>↗</b></button>
+        <label class="toggle"><input type="checkbox" id="useAi"><span>Include AI-assisted review</span></label>
+        <button type="submit" id="run" class="primary">Run investigation</button>
       </div>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
   </section>
 
   <section class="panel result-panel" id="resultPanel" hidden aria-labelledby="resTitle">
-    <div class="section-head"><div><p class="eyebrow">02 / INVESTIGATION OUTPUT</p><h2 id="resTitle">Evidence report</h2><p class="meta" id="resMeta"></p></div><div class="score-wrap"><div class="score" id="score">--</div><span>TRUST INDICATOR / 100</span></div></div>
-    <div class="score-track"><i id="scoreBar"></i></div>
+    <div class="result-head">
+      <div>
+        <p class="eyebrow">Step 2 · Report</p>
+        <h2 id="resTitle">Evidence report</h2>
+        <p class="meta" id="resMeta"></p>
+      </div>
+      <div class="score-wrap">
+        <div class="score" id="score">--</div>
+        <div class="score-label">Trust indicator<small>out of 100, heuristic</small></div>
+      </div>
+    </div>
+    <div class="score-track"><div id="scoreBar"></div></div>
     <ul class="subs" id="subs" aria-label="Sub-scores"></ul>
     <p id="summary" class="summary"></p>
+
     <div class="report-toolbar">
-      <a class="action-link" href="cinema.html">Create cinematic evidence reel ↗</a>
       <button type="button" class="ghost" id="exportJson">Export JSON</button>
       <button type="button" class="ghost" id="exportCsv">Export CSV</button>
       <button type="button" class="ghost" id="printReport">Print / PDF</button>
-      <button type="button" class="ghost" id="compare">Compare previous</button>
+      <button type="button" class="ghost" id="compare">Compare with previous</button>
+      <a class="action-link" href="cinema.html">Build a cinematic reel</a>
     </div>
     <p id="comparison" class="comparison" hidden></p>
-    <div class="finding-head"><h3>Potential findings</h3><span id="findingCount">0 SIGNALS</span></div>
+
+    <div class="section-divider"><h3>Potential findings</h3><span id="findingCount" class="count">0 signals</span></div>
     <ul id="findings" class="findings"></ul>
-    <div class="coverage-grid"><div><h3>Coverage & limitations</h3><ul id="limitations" class="limitations"></ul></div><div><h3>Page inventory</h3><ul id="inventory" class="inventory"></ul></div></div>
+
+    <div class="coverage-grid">
+      <div>
+        <h3>Coverage and limits</h3>
+        <ul id="limitations" class="limitations"></ul>
+      </div>
+      <div>
+        <h3>Page inventory</h3>
+        <ul id="inventory" class="inventory"></ul>
+      </div>
+    </div>
     <p class="disclaimer" id="disclaimer"></p>
   </section>
 
+  <section class="panel story-panel" id="storyPanel" hidden aria-labelledby="storyTitle">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Step 3 · Evidence story</p>
+        <h2 id="storyTitle">What the page does, in plain language</h2>
+      </div>
+      <button type="button" class="ghost" id="copyStory">Copy story</button>
+    </div>
+    <div id="storyBody" class="story-body"></div>
+  </section>
+
   <section class="panel history-panel" id="historyPanel" hidden aria-labelledby="histTitle">
-    <div class="section-head"><div><p class="eyebrow">03 / LOCAL MEMORY</p><h2 id="histTitle">Investigation history</h2></div><button type="button" id="clear" class="ghost">Clear history</button></div>
-    <p class="meta">Stored in this browser only. No account or cloud database is used by this local history.</p>
-    <div id="chart"></div><ul id="histList" class="hist"></ul>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Local history</p>
+        <h2 id="histTitle">Previous investigations</h2>
+      </div>
+      <button type="button" id="clear" class="ghost">Clear history</button>
+    </div>
+    <p class="meta">Stored only in this browser. Nothing is sent to an account or database.</p>
+    <div id="chart"></div>
+    <ul id="histList" class="hist"></ul>
   </section>
 </main>
 
 <button id="voidLauncher" class="void-launcher" type="button" aria-expanded="false" aria-controls="voidGuide">
-  <span class="void-avatar-mini">V</span><span><b>Meet VOID</b><small>Your SCARLET guide · tap to explore</small></span><span class="launcher-pulse"></span>
+  <span class="void-avatar-mini" aria-hidden="true">V</span>
+  <span><b>VOID guide</b><small>Explain, verify, redesign</small></span>
 </button>
-<button id="voidGuideButton" class="void-walkthrough" type="button">Start VOID walkthrough</button>
-<aside id="voidGuide" class="void-guide" hidden aria-label="VOID 3D companion and SCARLET guide">
-  <div class="void-guide-head"><div><span class="void-online-dot"></span><b>VOID</b><small>SCARLET companion</small></div><button id="voidClose" class="icon-button" type="button" aria-label="Close VOID">×</button></div>
-  <div class="void-stage"><canvas id="void3d" aria-label="Playable 3D mini dragon companion. Drag to rotate; use WASD or arrow keys to move its pose."></canvas><div class="void-stage-glow"></div><div class="void-nameplate"><b>VOID</b><span>THE SCARLET MINI DRAGON</span></div><div id="voidMood" class="void-mood">READY TO HELP</div></div>
-  <div class="void-controls"><span>DRAG TO ROTATE</span><span>WASD / ARROWS TO MOVE</span><button id="voidFlame" type="button">✦ Breathe flame</button></div>
-  <div class="void-guide-copy"><div class="void-guide-kicker">YOUR INTERACTIVE FIELD GUIDE <span id="guideStep">1 / 6</span></div><h3 id="guideTitle">Welcome to SCARLET</h3><p id="guideText">I am VOID, your little investigation companion. I can show you where to begin, explain findings and guide you through the workspace.</p><div class="void-guide-actions"><button id="guidePrev" type="button" disabled>Back</button><button id="guideNext" type="button">Next</button></div>
-    <div class="void-report-tools"><span>ASK VOID ABOUT YOUR LATEST REPORT</span><div><button type="button" data-void="explain">Explain findings</button><button type="button" data-void="fixes">Ethical fixes</button><button type="button" data-void="verify">Verification plan</button><button type="button" data-void="summary">Brief me</button></div><p id="voidReply" role="status" aria-live="polite">Run an investigation and I can explain its evidence.</p></div></div>
+
+<aside id="voidGuide" class="void-guide" hidden aria-label="VOID guide">
+  <div class="void-guide-head">
+    <div><b>VOID</b><small>SCARLET guide</small></div>
+    <button id="voidClose" class="icon-button" type="button" aria-label="Close VOID guide">×</button>
+  </div>
+
+  <div class="void-guide-copy">
+    <div class="void-guide-kicker">Walkthrough <span id="guideStep">1 / 8</span></div>
+    <h3 id="guideTitle">Welcome to SCARLET</h3>
+    <p id="guideText">I can show you where to begin, explain findings and guide you through the workspace.</p>
+    <div class="void-guide-actions">
+      <button id="guidePrev" type="button" class="ghost" disabled>Back</button>
+      <button id="guideNext" type="button" class="primary">Next</button>
+    </div>
+    <button id="voidGuideButton" class="link-button" type="button">Restart walkthrough</button>
+  </div>
+
+  <div class="void-report-tools">
+    <span>Ask about the latest report</span>
+    <div>
+      <button type="button" data-void="explain">Explain findings</button>
+      <button type="button" data-void="fixes">Ethical fixes</button>
+      <button type="button" data-void="verify">Verification plan</button>
+      <button type="button" data-void="summary">Brief me</button>
+    </div>
+    <p id="voidReply" role="status" aria-live="polite">Run an investigation, then ask me about it.</p>
+  </div>
 </aside>
+
 <script type="module" src="analyze.js"></script>
+<script type="module" src="motion.js"></script>
 <script type="module" src="void-companion.js"></script>
-</body></html>
+</body>
+</html>

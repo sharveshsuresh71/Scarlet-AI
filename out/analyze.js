@@ -1,8 +1,9 @@
 import {scanContent} from './lib/scan.js';
 import {liveAnalyze,getApiBase,setApiBase} from './lib/api.js';
 import {saveScan,loadHistory,loadLatest,clearHistory,trendFor} from './lib/history.js';
+import {storyFromReport} from './lib/story.js';
 const $=s=>document.querySelector(s);
-const E={form:$('#form'),url:$('#url'),text:$('#text'),api:$('#apiBase'),useAi:$('#useAi'),run:$('#run'),status:$('#status'),result:$('#resultPanel'),meta:$('#resMeta'),score:$('#score'),scoreBar:$('#scoreBar'),subs:$('#subs'),summary:$('#summary'),findings:$('#findings'),count:$('#findingCount'),limitations:$('#limitations'),inventory:$('#inventory'),disclaimer:$('#disclaimer'),history:$('#historyPanel'),chart:$('#chart'),hist:$('#histList'),clear:$('#clear'),json:$('#exportJson'),csv:$('#exportCsv'),print:$('#printReport'),compare:$('#compare'),comparison:$('#comparison'),launcher:$('#voidLauncher'),voidPanel:$('#voidGuide'),voidClose:$('#voidClose'),voidReply:$('#voidReply')};
+const E={storyPanel:$('#storyPanel'),storyBody:$('#storyBody'),copyStory:$('#copyStory'),form:$('#form'),url:$('#url'),text:$('#text'),api:$('#apiBase'),useAi:$('#useAi'),run:$('#run'),status:$('#status'),result:$('#resultPanel'),meta:$('#resMeta'),score:$('#score'),scoreBar:$('#scoreBar'),subs:$('#subs'),summary:$('#summary'),findings:$('#findings'),count:$('#findingCount'),limitations:$('#limitations'),inventory:$('#inventory'),disclaimer:$('#disclaimer'),history:$('#historyPanel'),chart:$('#chart'),hist:$('#histList'),clear:$('#clear'),json:$('#exportJson'),csv:$('#exportCsv'),print:$('#printReport'),compare:$('#compare'),comparison:$('#comparison'),launcher:$('#voidLauncher'),voidPanel:$('#voidGuide'),voidClose:$('#voidClose'),voidReply:$('#voidReply')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={manipulation:'Manipulation',transparency:'Transparency',user_control:'User control',accessibility:'Accessibility',security:'Security'};
 let current=null;
@@ -51,7 +52,17 @@ function render(r){
  E.inventory.innerHTML=invItems.map(([k,v])=>`<li>${esc(k)}<b>${v==null?'—':esc(v)}</b></li>`).join('');
  E.disclaimer.textContent=r.disclaimer||'Automated analysis, not legal advice or proof of intent. Verify every finding manually.';
  E.comparison.hidden=true;
+renderStory(r);
 }
+let storyText='';
+function renderStory(r){
+ const s=storyFromReport(r);
+ if(!s){E.storyPanel.hidden=true;storyText='';return}
+ E.storyPanel.hidden=false;
+ E.storyBody.innerHTML=`<h3 class="story-headline">${esc(s.headline)}</h3>`+s.sections.map(sec=>`<section class="story-section"><p class="story-label">${esc(sec.label)}</p><h4>${esc(sec.title)}</h4>${sec.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('');
+ storyText=[s.headline,...s.sections.flatMap(sec=>[sec.title,...sec.paragraphs])].join('\n\n');
+}
+E.copyStory?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(storyText);E.copyStory.textContent='Copied';}catch{E.copyStory.textContent='Copy failed'}setTimeout(()=>{E.copyStory.textContent='Copy story'},1600)});
 function renderHistory(url){const all=loadHistory();if(!all.length){E.history.hidden=true;return}E.history.hidden=false;const pts=(url?trendFor(url):all.map(h=>({t:h.scanned_at,v:h.trust_score}))).slice(-30);E.chart.innerHTML=sparkline(pts);E.hist.innerHTML=all.slice(-10).reverse().map(h=>`<li><span>${esc(h.url||'Pasted content')}</span><span>${esc(h.trust_score)} · ${esc(new Date(h.scanned_at).toLocaleDateString())}</span></li>`).join('')}
 function sparkline(pts){if(pts.length<2)return '<p class="meta">Run this investigation again to build a trend.</p>';const W=620,H=150,P=14,x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>P+(1-v/100)*(H-2*P),line=pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' '),dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="3.5" fill="#ff304d"><title>${esc(p.v)} · ${esc(new Date(p.t).toLocaleDateString())}</title></circle>`).join('');return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trust indicator trend"><path d="${line}" fill="none" stroke="#ff304d" stroke-width="2.5"/>${dots}</svg>`}
 function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}

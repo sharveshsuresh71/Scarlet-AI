@@ -1,20 +1,20 @@
 {
   "name": "scarlet-ai",
-  "version": "1.2.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/scarlet-scan.test.js tests/deploy-integrity.test.js",
+    "test": "node --test tests/scarlet-scan.test.js tests/deploy-integrity.test.js tests/story.test.js",
     "cinema:plan": "node cinematic-engine/harness/film-cli.mjs",
     "cinema:preview": "node cinematic-engine/harness/preview-film.mjs cinematic-engine/examples/scarlet-investigation-template.json build/scarlet-preview",
     "cinema:render": "node cinematic-engine/harness/render-film.mjs build/scarlet-preview/timeline.json build/scarlet-preview build/scarlet-rendered",
     "cinema:assemble": "node cinematic-engine/harness/assemble-film.mjs build/scarlet-preview/timeline.json build/scarlet-rendered build/scarlet-final/scarlet-investigation.mp4",
     "cinema:full": "npm run cinema:preview && npm run cinema:render && npm run cinema:assemble && npm run cinema:publish",
     "cinema:publish": "node cinematic-engine/harness/publish-film.mjs",
-    "check": "node --check out/app.js && node --check out/analyze.js && node --check out/cinema.js && node --check out/void-companion.js && node --check out/lib/scan.js && node --check out/lib/api.js && node --check out/lib/history.js"
+    "check": "node --check out/app.js && node --check out/analyze.js && node --check out/cinema.js && node --check out/void-companion.js && node --check out/lib/scan.js && node --check out/lib/api.js && node --check out/lib/history.js && node --check out/lib/story.js && node --check out/lib/cinematic/film.js && node --check out/lib/cinematic/compile.js && node --check out/motion.js"
   },
   "dependencies": {
     "gsap": "3.14.2",
