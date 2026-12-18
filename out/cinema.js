@@ -10,20 +10,24 @@ function loadLatest(){
 function setReport(r){report=r;E.state.textContent=r?'REPORT LOADED':'NO REPORT LOADED';E.summary.textContent=r?`${r.url||'Pasted content'} · ${r.findings?.length||0} potential finding(s) · trust indicator ${r.trust_score??'—'}/100`:'Run an investigation first, or paste a report JSON below.';if(r)E.json.value=JSON.stringify(r,null,2)}
 function readReport(){const raw=E.json.value.trim();if(raw){try{return JSON.parse(raw)}catch{throw new Error('The imported report is not valid JSON.')}}if(report)return report;throw new Error('No investigation report is loaded. Run SCARLET Investigate or import a report JSON.')}
 function sceneLine(kind,r,top){
- const target=(r.url||'a digital storefront').slice(0,110);
- const name=(top[0]?.name||'hidden interface choices').slice(0,100);
- const evidence=(top[0]?.evidence?.[0]||'a subtle imbalance in the user journey').slice(0,100);
- if(kind==='establish')return `A lone investigator approaches ${target} beneath a crimson digital skyline. The interface glows with hidden choices.`;
- if(kind==='reveal')return `A close inspection reveals ${name}: ${evidence}. Evidence fragments illuminate the interface in a sharp red flash.`;
- return `The interface is rebuilt with transparent pricing, neutral language and equally visible user choices. The evidence becomes a clear path forward.`;
+ const target=(r.url||'the pasted content').slice(0,110);
+ const n=(r.findings||[]).length;
+ const score=r.trust_score??'—';
+ if(kind==='establish')return n?`Scan of ${target}: ${n} potential signal${n===1?'':'s'} found in the supplied text. Trust indicator ${score}/100, a heuristic estimate.`:`Scan of ${target}: no matching signals in the supplied text. This does not prove the full journey is free of pressure patterns.`;
+ if(kind==='reveal'){
+  if(!top.length)return 'No signal is shown as evidence. Only the captured text was checked.';
+  return top.slice(0,2).map(f=>{const q=f.evidence?.[0]?` Quoted text: "${String(f.evidence[0]).slice(0,100)}".`:'';return `${f.name||'Unclassified signal'} (${Math.round((Number(f.confidence)||0)*100)}% confidence).${q}`}).join(' ');
+ }
+ const rec=top[0]?.recommendation;
+ return rec?String(rec).slice(0,220):'Each signal needs human verification in the live journey before any conclusion is drawn.';
 }
 function build(){
  try{
   const r=readReport(),findings=Array.isArray(r.findings)?r.findings:[],top=findings.slice(0,3),script=E.script.value,aspect=E.aspect.value;
   const scenes=[
-   {seconds:8,logline:sceneLine('establish',r,top),dialogue:'A website is more than what it shows.'},
+   {seconds:8,logline:sceneLine('establish',r,top),dialogue:(r.url?`Scanned: ${r.url}`:'Scanned: pasted content').slice(0,170)},
    {seconds:8,logline:sceneLine('reveal',r,top),dialogue:top[0]?`Evidence detected: ${top[0].name}. Verify the journey.`:'No rule signal found. Continue the investigation.'},
-   {seconds:8,logline:sceneLine('resolve',r,top),dialogue:'Make every choice visible. Give control back to the user.'}
+   {seconds:8,logline:sceneLine('resolve',r,top),dialogue:top[0]?.recommendation?String(top[0].recommendation).slice(0,170):'Verify each signal in the live journey.'}
   ];
   manifest={title:(E.title.value.trim()||'SCARLET Evidence Reel').slice(0,80),aspect,script,scenes};
   film=compileFilm(manifest);

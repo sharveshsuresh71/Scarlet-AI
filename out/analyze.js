@@ -53,6 +53,7 @@ function render(r){
  E.disclaimer.textContent=r.disclaimer||'Automated analysis, not legal advice or proof of intent. Verify every finding manually.';
  E.comparison.hidden=true;
 renderStory(r);
+if(E.voidReply)E.voidReply.textContent=voidAnswer('explain');
 }
 let storyText='';
 function renderStory(r){
