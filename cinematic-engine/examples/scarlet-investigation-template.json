@@ -1,0 +1,23 @@
+{
+  "title": "SCARLET \u2014 Evidence in the Interface",
+  "aspect": "16:9",
+  "script": "eclipse",
+  "characters": [],
+  "scenes": [
+    {
+      "seconds": 8,
+      "logline": "A lone investigator approaches a crimson digital storefront beneath a rain-soaked skyline. Hidden choices flicker beneath the polished interface.",
+      "dialogue": "A website is more than what it shows."
+    },
+    {
+      "seconds": 8,
+      "logline": "A close inspection reveals a consent choice imbalance and an obstructive user journey. Evidence fragments illuminate the interface in a sharp red flash.",
+      "dialogue": "Evidence detected. Verify the complete user journey."
+    },
+    {
+      "seconds": 8,
+      "logline": "The interface is rebuilt with transparent pricing, neutral language and equally visible user choices. The evidence becomes a clear path forward.",
+      "dialogue": "Make every choice visible. Give control back to the user."
+    }
+  ]
+}

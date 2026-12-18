@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "SCARLET — Evidence in the Interface",
+  "fps": 24,
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "totalFrames": 576,
+  "totalSeconds": 24,
+  "characters": [],
+  "shots": [
+    {
+      "id": "scene-001",
+      "startFrame": 0,
+      "endFrame": 192,
+      "frames": 192,
+      "seconds": 8,
+      "characterIds": [],
+      "slug": "lone-investigator-approaches-crimson"
+    },
+    {
+      "id": "scene-002",
+      "startFrame": 192,
+      "endFrame": 384,
+      "frames": 192,
+      "seconds": 8,
+      "characterIds": [],
+      "slug": "close-inspection-reveals-consent"
+    },
+    {
+      "id": "scene-003",
+      "startFrame": 384,
+      "endFrame": 576,
+      "frames": 192,
+      "seconds": 8,
+      "characterIds": [],
+      "slug": "interface-is-rebuilt-transparent"
+    }
+  ]
+}

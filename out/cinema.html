@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08070b"><title>SCARLET AI — Cinema Lab</title><meta name="description" content="Turn SCARLET investigation evidence into a cinematic storyboard and render-ready shot plan."><link rel="stylesheet" href="cinema.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="logo" href="index.html"><span class="logo-mark">S</span> SCARLET <small>AI</small></a><nav><a href="index.html">Home</a><a href="analyze.html">Investigate</a><a href="cinema.html" aria-current="page">Cinema Lab</a></nav><span class="engine-tag">SCARLET CINEMATIC SYSTEM</span></header>
+<main id="main">
+<section class="cinema-hero"><div><p class="eyebrow">SCARLET CREATIVE INTELLIGENCE / 04</p><h1>Turn evidence into<br><em>a cinematic story.</em></h1><p>Transform a real SCARLET investigation into a shot-planned visual briefing. The integrated HTML-Anime engine supplies deterministic scene timing, shot direction and colour scripts.</p><div class="hero-meta"><span>24 FPS</span><span>3 SCENES</span><span>RENDER-READY BRIEF</span></div></div><div class="hero-art" role="img" aria-label="Photorealistic cinematic investigation in a rain-lit office"><img src="assets/scarlet-cinematic-hero.png" alt="Investigator reviewing a suspicious checkout interface in a rain-lit city office"><span class="frame-no">SCN 001 / 003 · FIELD INVESTIGATION</span></div></section>
+<section class="film-feature" aria-labelledby="filmFeatureTitle">
+ <div class="film-copy"><p class="eyebrow">SCARLET ORIGINAL / 001</p><h2 id="filmFeatureTitle">The interface<br><em>is the crime scene.</em></h2><p>A cinematic case film built from your investigation. Watch the field review, evidence comparison and transparent redesign as one continuous story.</p><div class="film-tags"><span>LIVE-ACTION LOOK</span><span>24 FPS</span><span>16:9 MASTER</span></div></div>
+ <div class="film-screen"><video id="scarletFilm" controls playsinline preload="metadata" poster="assets/scarlet-cinematic-hero.png"><source src="media/scarlet-investigation.mp4" type="video/mp4">Your browser does not support HTML video.</video><div id="filmMissing" class="film-missing"><b>YOUR FILM WILL PLAY HERE</b><span>Place scarlet-investigation.mp4 in out/media to publish the rendered film.</span></div><span class="screen-label">SCARLET / CASE FILM 001</span></div>
+</section>
+<section class="studio panel">
+ <div class="section-head"><div><p class="eyebrow">01 / STORY CONFIGURATION</p><h2>Build an evidence reel</h2></div><span id="sourceState" class="source-state">NO REPORT LOADED</span></div>
+ <div class="source-banner"><div><b>Latest SCARLET investigation</b><p id="sourceSummary">Run an investigation first, or paste a report JSON below.</p></div><button id="loadLatest" class="secondary" type="button">Load latest report</button></div>
+ <label for="reportJson">Or import report JSON</label><textarea id="reportJson" rows="4" placeholder="Paste a SCARLET report JSON export here…"></textarea>
+ <div class="config-grid"><div><label for="filmTitle">Reel title</label><input id="filmTitle" type="text" maxlength="80" value="SCARLET — Evidence in the Interface"></div><div><label for="aspect">Frame format</label><select id="aspect"><option value="16:9">16:9 · Cinematic</option><option value="9:16">9:16 · Vertical</option></select></div><div><label for="script">Colour script</label><select id="script"><option value="eclipse">Vermilion eclipse</option><option value="indigo">Indigo moon</option><option value="festival">Festival</option><option value="noon">Paper noon</option></select></div></div>
+ <div class="action-row"><button id="generate" type="button">Generate cinematic shot plan <b>↗</b></button><button id="reset" class="secondary" type="button">Reset</button></div><p id="status" role="status" aria-live="polite"></p>
+</section>
+<section id="output" class="panel output" hidden>
+ <div class="section-head"><div><p class="eyebrow">02 / STORYBOARD & SHOT SHEETS</p><h2 id="outTitle">Your cinematic plan</h2><p id="outMeta" class="meta"></p></div><div class="output-actions"><button id="downloadJson" class="secondary" type="button">Download render manifest</button><button id="downloadMd" class="secondary" type="button">Download shot sheets</button></div></div>
+ <div id="palette" class="palette"></div>
+ <div id="storyboard" class="storyboard"></div>
+ <div class="render-note"><b>LOCAL RENDER PIPELINE</b><p>This page creates a shot plan and deterministic storyboard preview. To render an MP4, use the included cinematic-engine CLI from the project root; it requires Node.js 20+, Chromium and FFmpeg. Generated HTML should only be rendered when trusted.</p><code>npm install · npx playwright install chromium · npm run cinema:full</code></div>
+ <h3>Compiled production sheets</h3><div id="sheets" class="sheets"></div>
+</section>
+<footer><span>SCARLET AI · CINEMA LAB</span><span>Powered by SCARLET’s integrated cinematic shot-planning system. Required upstream license and copyright notices remain in <code>/cinematic-engine/LICENSE</code>.</span></footer>
+</main><script type="module" src="cinema.js"></script></body></html>
