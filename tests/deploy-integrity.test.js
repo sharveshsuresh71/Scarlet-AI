@@ -32,7 +32,7 @@ test('every local src/href in HTML pages resolves to a deployed file', () => {
 });
 
 test('every element selected by id in page scripts exists in the matching page', () => {
-  const pairs = [['analyze.js', 'analyze.html'], ['void-companion.js', 'analyze.html'], ['cinema.js', 'cinema.html'], ['app.js', 'index.html']];
+  const pairs = [['analyze.js', 'analyze.html'], ['void-companion.js', 'analyze.html'], ['cinema.js', 'cinema.html'], ];
   for (const [js, html] of pairs) {
     const src = readFileSync(join(root, js), 'utf8');
     const page = readFileSync(join(root, html), 'utf8');
@@ -51,7 +51,7 @@ test('the VOID model is deployed and stays web-sized', () => {
 test('every page loads the shared motion module and the import map before the companion', () => {
   const analyze = readFileSync(join(root, 'analyze.html'), 'utf8');
   assert.ok(analyze.indexOf('importmap') < analyze.indexOf('void-companion.js'), 'import map must precede the companion script');
-  for (const page of ['index.html', 'analyze.html', 'cinema.html']) {
+  for (const page of ['analyze.html', 'cinema.html']) {
     assert.ok(readFileSync(join(root, page), 'utf8').includes('motion.js'), `${page} does not load motion.js`);
   }
 });

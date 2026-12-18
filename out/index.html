@@ -1,149 +1,752 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="SCARLET finds deceptive patterns and accessibility barriers in consent, checkout and cancellation screens, and shows the evidence.">
-  <title>SCARLET AI — see the pressure behind the click</title>
-  <link rel="preload" href="fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="description" content="SCARLET finds deceptive patterns and accessibility barriers in consent, checkout and cancellation screens, and shows the evidence.">
+<title>SCARLET AI — see the pressure behind the click</title>
+<link rel="preload" href="https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl6AYRj_x9PpZBM1GIInHWVyNJ.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ---------- Fonts (Google Fonts files, font-display swap) ---------- */
+@font-face{font-family:"Bricolage Grotesque";src:url("https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl6AYRj_x9PpZBM1GIInHWVyNJ.woff2") format("woff2");font-weight:400;font-style:normal;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+
+/* ---------- Tokens ---------- */
+:root{
+  --ink:#0d0d0d; --chalk:#f1f1ee; --stone:#d8d5cd; --neon:#00ff1f;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --pad:clamp(1rem,2.2vw,2rem);
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --light-bg:var(--chalk); --light-fg:var(--ink);
+  --card-bg:var(--ink); --card-fg:var(--chalk); --rule:var(--ink);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --light-bg:var(--ink); --light-fg:var(--chalk);
+    --card-bg:#1d1d1b; --card-fg:var(--chalk); --rule:var(--chalk);
+  }
+}
+:root[data-theme="dark"]{
+  --light-bg:var(--ink); --light-fg:var(--chalk);
+  --card-bg:#1d1d1b; --card-fg:var(--chalk); --rule:var(--chalk);
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--chalk);font-family:var(--display);font-weight:400;font-size:17px;line-height:1.5;letter-spacing:-.01em;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;border-radius:0}
+img,svg,canvas{display:block}
+:focus-visible{outline:3px solid var(--neon);outline-offset:4px}
+.green :focus-visible{outline-color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:var(--pad);top:-100px;background:var(--neon);color:var(--ink);padding:.5rem .8rem;z-index:100;font-family:var(--mono);text-transform:uppercase}
+.skip:focus{top:.5rem}
+
+/* Mono caps: strips, labels, tabs, buttons, spec rows */
+.mono,.strip,.label,.seg button,.copy,.cap,.crumb,.foot-links a{font-family:var(--mono);font-size:.85rem;line-height:1.3;letter-spacing:-.03em;text-transform:uppercase;font-weight:400}
+.sq::before{content:"";display:inline-block;width:.7em;height:.7em;background:currentColor;margin-right:.5em;vertical-align:-.04em}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.9rem var(--pad);border-bottom:1px solid currentColor}
+.strip a{text-decoration:none}
+
+/* Hover underline: 1px, grows from the left over .4s */
+.u{position:relative;text-decoration:none}
+.u::after{content:"";position:absolute;left:0;right:0;bottom:-.25rem;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.u:hover::after,.u:focus-visible::after{transform:scaleX(1)}
+
+/* Neon bar CTA */
+.neonbar{display:flex;justify-content:center;align-items:center;gap:1.5rem;background:var(--neon);color:var(--ink);font-family:var(--display);font-size:clamp(1.2rem,2.6vw,2.2rem);line-height:1.1;padding:clamp(1.2rem,2.4vw,2rem) var(--pad);text-decoration:none;box-shadow:inset 0 0 0 1px var(--neon);transition:background .3s var(--ease),color .3s var(--ease),box-shadow .3s var(--ease)}
+.neonbar .arr{font-size:1.5rem;display:inline-block;transition:transform .4s var(--ease)}
+.neonbar:hover{background:var(--ink);color:var(--neon)}
+.neonbar:hover .arr{transform:translate(4px,-4px)}
+.neonbar:focus-visible{outline-offset:-6px}
+
+/* Segmented control */
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:34rem;border:1px solid color-mix(in srgb,currentColor 40%,transparent);padding:.3rem}
+.seg button{position:relative;z-index:1;background:none;border:0;padding:.7rem .6rem;cursor:pointer;color:inherit;transition:color .3s var(--ease);white-space:nowrap}
+.seg button[aria-selected="true"]{color:var(--inv)}
+.seg .slab{position:absolute;top:.3rem;bottom:.3rem;left:.3rem;width:calc((100% - .6rem)/3);background:var(--slab);transition:transform .3s var(--ease)}
+
+/* Copy button */
+.copy{background:var(--neon);color:var(--ink);border:0;padding:.65rem .9rem;cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease);white-space:nowrap}
+.copy:hover{background:var(--chalk)}
+.green .copy{background:var(--ink);color:var(--neon)}
+.green .copy:hover{background:var(--chalk);color:var(--ink)}
+
+/* Reveal (only when motion is allowed) */
+.motion .rv{opacity:0;transform:translateY(36px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.motion .rv.in{opacity:1;transform:none}
+
+/* ---------- Progress bar ---------- */
+.progress{position:fixed;top:0;left:0;right:0;height:2px;background:var(--neon);transform-origin:0 50%;transform:scaleX(0);z-index:50}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;min-height:max(640px,100svh);display:flex;flex-direction:column;overflow:hidden;isolation:isolate;background:var(--ink)}
+.field{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero-top{position:relative;z-index:2}
+.hero-top nav ul{display:flex;gap:1.75rem;list-style:none;margin:0;padding:0}
+.wordmark{position:relative;z-index:2;font-family:var(--display);font-weight:400;font-size:clamp(4.5rem,15vw,15rem);line-height:.8;letter-spacing:-.055em;padding:3rem var(--pad) 0;margin-left:-.03em;white-space:nowrap}
+.motion .wordmark{animation:rise 1.1s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.hero-blurb{position:relative;z-index:2;max-width:34rem;margin:clamp(2rem,5vw,4rem) var(--pad) 0 auto;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.4}
+.hero-foot{position:relative;z-index:2;margin-top:auto}
+
+/* ---------- Light sections ---------- */
+.light{background:var(--light-bg);color:var(--light-fg);padding:clamp(4rem,9vw,9rem) 0 0}
+.light > .strip{border-color:var(--rule)}
+.inset{padding-left:var(--pad);padding-right:var(--pad)}
+.lede{font-family:var(--display);font-size:clamp(2.1rem,6.6vw,6.6rem);line-height:.96;letter-spacing:-.04em;padding:clamp(2.5rem,6vw,5rem) var(--pad) clamp(3rem,7vw,6rem)}
+.word{transition:opacity .4s ease;opacity:1}
+.motion .word{opacity:.14}
+.motion .word.on{opacity:1}
+.note{display:inline-block;vertical-align:.45em;font-family:var(--mono);font-size:.75rem;line-height:1.15;letter-spacing:-.03em;text-transform:uppercase;max-width:10ch;border:1px solid var(--light-fg);padding:.25rem .35rem;margin:0 .15rem}
+.rl{display:inline-block;position:relative;vertical-align:middle;width:11vw;height:1px;background:currentColor;margin:0 .5rem}
+.rl.arrow::after{content:"";position:absolute;right:-1px;top:-3.5px;border-left:7px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+
+/* Check row (five columns) */
+.row{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule);margin:0 var(--pad)}
+.row > div{position:relative;overflow:hidden;padding:.9rem .75rem 2.4rem;border-left:1px solid var(--rule)}
+.row > div:first-child{border-left:0}
+.row .label{position:relative;z-index:1}
+.row .hl::before{content:"";position:absolute;inset:0;background:var(--light-fg);transform:scaleX(1)}
+.motion .row .hl::before{transform:scaleX(0);transform-origin:left}
+.motion .row .hl.in::before{animation:wipe .9s var(--ease) .5s forwards}
+.row .hl .label{color:var(--light-bg)}
+.motion .row .hl .label{color:var(--light-fg);transition:color .3s var(--ease)}
+.motion .row .hl.in .label{color:var(--light-bg);transition:color .3s var(--ease) .9s}
+@keyframes wipe{to{transform:scaleX(1)}}
+
+/* Stat cards */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:clamp(3rem,7vw,6rem) var(--pad) 0}
+.card{background:var(--card-bg);color:var(--card-fg);padding:var(--pad);display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(15rem,32vw,30rem)}
+.num{font-family:var(--display);font-size:clamp(6rem,19vw,19rem);line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.cap{max-width:24ch}
+
+/* Six checks cards + signal preview */
+.checks-head{padding:clamp(3rem,7vw,6rem) var(--pad) clamp(2rem,4vw,3rem)}
+h2.display{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,6.4vw,6rem);line-height:.92;letter-spacing:-.045em}
+.cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:0 var(--pad)}
+.cap-grid .card{min-height:0;gap:1.5rem}
+.cap-grid h3{font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.05;letter-spacing:-.03em}
+.cap-grid p{font-size:1rem;line-height:1.45;opacity:.9}
+.signal{display:grid;grid-template-columns:1fr 1.4fr;gap:1px;margin:clamp(2rem,4vw,3rem) var(--pad) 0;padding-bottom:clamp(4rem,9vw,8rem)}
+.pick{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:1.1rem 0;cursor:pointer;font-family:var(--mono);font-size:.85rem;text-transform:uppercase;letter-spacing:-.03em;line-height:1.3}
+.pick:last-child{border-bottom:1px solid var(--rule)}
+.pick[aria-pressed="true"]{padding-left:.9rem;position:relative}
+.pick[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:50%;width:.5rem;height:.5rem;margin-top:-.25rem;background:currentColor}
+.detail{background:var(--card-bg);color:var(--card-fg);padding:clamp(1.5rem,3vw,2.5rem);display:flex;flex-direction:column;gap:1.25rem;min-height:18rem;justify-content:space-between}
+.detail h3{font-family:var(--display);font-weight:400;font-size:clamp(2rem,3.6vw,3.4rem);line-height:.95;letter-spacing:-.04em}
+.detail p{max-width:46ch}
+.confidence .mono{display:flex;justify-content:space-between;margin-bottom:.6rem}
+.bar{height:4px;background:color-mix(in srgb,currentColor 25%,transparent)}
+.bar i{display:block;height:100%;background:var(--neon);transition:width .5s var(--ease)}
+
+/* CTA strip */
+.cta-row{margin-top:clamp(2rem,5vw,4rem)}
+
+/* ---------- Booklet (ink, pinned on desktop) ---------- */
+.booklet{position:relative;background:var(--ink);color:var(--chalk);height:240vh}
+.pin{position:sticky;top:0;height:100vh;min-height:640px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.pin .field{z-index:-1}
+.bk-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.9rem var(--pad);border-bottom:1px solid currentColor;--slab:var(--chalk);--inv:var(--ink)}
+.bk-top .seg{max-width:28rem;flex:0 1 28rem}
+.bk-head{padding:0 var(--pad);font-family:var(--display);font-weight:400;font-size:clamp(4.5rem,15vw,14rem);line-height:.8;letter-spacing:-.05em}
+.bk-head .l1{display:block}
+.bk-head .l2{display:block;width:max-content;padding-left:30%;will-change:transform}
+.bk-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;padding:0 var(--pad) 0}
+.bk-foot .notes-wrap{display:flex;flex-direction:column;gap:.7rem;align-items:flex-start;width:min(100%,40rem);margin-left:auto}
+.notes{width:100%;max-width:40rem;border:1px solid color-mix(in srgb,var(--chalk) 40%,transparent);font-family:var(--display);font-size:1.2rem;line-height:1.5;padding:.8rem 1rem;height:calc(2 * 1.5em + 1.6rem);overflow-y:auto;white-space:pre-line}
+.bk-bottom{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.9rem var(--pad);border-top:1px solid currentColor}
+
+/* ---------- Spec (neon) ---------- */
+.spec{background:var(--neon);color:var(--ink);padding:0 0 clamp(4rem,9vw,8rem)}
+.spec > .strip{border-color:var(--ink)}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem);padding:clamp(2.5rem,5vw,4.5rem) var(--pad) 0}
+.defs{margin-bottom:clamp(2.5rem,5vw,4rem)}
+.defs .d{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:1rem;border-bottom:1px solid var(--ink);padding:1rem 0}
+.defs .d:first-child{border-top:1px solid var(--ink)}
+.defs dt{font-family:var(--mono);font-size:.85rem;text-transform:uppercase;letter-spacing:-.03em}
+.defs dd{margin:0;font-family:var(--mono);font-size:.85rem;text-transform:uppercase;letter-spacing:-.03em;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.box{position:relative;display:flex;align-items:center;justify-content:center;min-height:clamp(22rem,44vw,40rem)}
+.box .crop{position:absolute;width:18px;height:18px;border-color:var(--ink);border-style:solid;border-width:0}
+.box .c1{top:0;left:0;border-top-width:1px;border-left-width:1px}
+.box .c2{top:0;right:0;border-top-width:1px;border-right-width:1px}
+.box .c3{bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+.box .c4{bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+.giant{font-family:var(--display);font-weight:400;font-size:clamp(16rem,38vw,38rem);line-height:.8;letter-spacing:-.05em;color:var(--ink);margin-top:-.08em}
+
+/* ---------- Footer ---------- */
+.foot{background:var(--ink);color:var(--chalk);padding-bottom:0}
+.foot-body{display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:clamp(2.5rem,5vw,4rem) var(--pad)}
+.foot-body p{max-width:44ch;font-size:1rem;line-height:1.5}
+.foot-links{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end}
+.foot-links a{text-decoration:none}
+.foot-cta{margin:0}
+
+/* ---------- Responsive (below 760px: no pinning, stacked) ---------- */
+@media (max-width:760px){
+  body{font-size:16px}
+  .hero-top nav ul{gap:1rem;flex-wrap:wrap}
+  .wordmark{font-size:clamp(3.5rem,17vw,9rem)}
+  .hero-blurb{margin-left:var(--pad);max-width:none}
+  .hero-top .sq:last-child{display:none}
+  .hero-top nav ul{gap:.9rem}
+  .pin{position:relative}
+  .row{grid-template-columns:repeat(5,1fr)}
+  .row > div{padding:.7rem .4rem 1.6rem}
+  .row .label{font-size:.72rem}
+  .stats{grid-template-columns:1fr}
+  .cap-grid{grid-template-columns:1fr}
+  .signal{grid-template-columns:1fr}
+  .booklet{height:auto}
+  .pin{position:relative;height:auto;min-height:100vh;padding-bottom:1rem}
+  .bk-head{font-size:clamp(4rem,22vw,8rem)}
+  .bk-head .l2{padding-left:30%}
+  .bk-foot .notes-wrap{margin-left:0;width:100%}
+  .spec-grid{grid-template-columns:1fr}
+  .box{min-height:62vw}
+  .giant{font-size:62vw}
+  .foot-body{grid-template-columns:1fr}
+  .foot-links{justify-content:flex-start}
+  .rl{width:14vw}
+  .seg button{padding:.6rem .3rem}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .motion .rv{opacity:1;transform:none}
+  .motion .word{opacity:1}
+}
+</style>
 </head>
-<body class="home">
-<div class="curtain" aria-hidden="true"><span class="curtain-mark">S</span></div>
-<div class="progress" aria-hidden="true"></div>
+<body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
 
-<section class="hero" id="top" aria-label="SCARLET">
-  <div class="paper" aria-hidden="true">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
-      <path d="M-40 860 C 260 700, 330 560, 520 470 S 820 330, 980 300 S 1260 170, 1660 40"/>
-      <path d="M-40 760 C 180 640, 420 610, 600 520 S 900 430, 1080 390 S 1340 260, 1660 170"/>
-      <path d="M-40 640 C 220 560, 380 470, 560 400 S 860 300, 1040 250 S 1300 150, 1660 90"/>
-      <path d="M-40 920 C 320 820, 460 720, 700 650 S 1000 520, 1200 470 S 1420 320, 1660 250"/>
-      <path d="M120 940 C 400 840, 560 780, 760 720 S 1080 620, 1280 560 S 1480 430, 1660 380"/>
-      <path d="M-40 520 C 160 450, 300 380, 470 330 S 760 220, 920 180 S 1200 60, 1660 -20"/>
-      <path d="M260 940 C 430 880, 600 830, 800 790 S 1120 700, 1320 650 S 1500 540, 1660 500"/>
-      <path d="M-40 400 C 180 340, 320 280, 500 230 S 800 120, 960 90 S 1240 -10, 1660 -60"/>
-      <path d="M380 940 C 540 910, 700 900, 900 860 S 1200 790, 1400 740 S 1560 650, 1660 610"/>
-      <path d="M-40 300 C 140 250, 280 190, 430 150 S 720 60, 880 30 S 1140 -40, 1660 -120"/>
-      <path d="M520 940 C 680 930, 820 940, 1000 920 S 1300 870, 1500 830 S 1620 780, 1660 760"/>
-      <path d="M-40 180 C 120 150, 260 110, 400 70 S 680 -10, 840 -30"/>
-      <path d="M640 940 C 780 950, 940 960, 1120 960 S 1440 930, 1660 900"/>
-      <path d="M-40 90 C 100 70, 220 40, 340 10"/>
-      <path d="M-40 620 C 120 600, 240 560, 360 520 S 560 440, 700 400"/>
-    </svg>
+<!-- ============ HERO (dark) ============ -->
+<header class="hero" id="top">
+  <canvas class="field" id="heroField" aria-hidden="true"></canvas>
+
+  <div class="strip hero-top" style="border-color:transparent">
+    <span class="mono sq">SCARLET / AI</span>
+    <nav aria-label="Primary">
+      <ul class="mono">
+        <li><a class="u" href="#about">About</a></li>
+        <li><a class="u" href="#checks">Checks</a></li>
+        <li><a class="u" href="#booklet">Method</a></li>
+        <li><a class="u" href="#spec">Spec</a></li>
+      </ul>
+    </nav>
+    <span class="mono sq">Investigation suite</span>
   </div>
 
-  <nav class="nav" aria-label="Primary">
-    <ul class="nav-left">
-      <li><a href="#top">Home</a></li>
-      <li><a href="#capabilities">Features</a></li>
-      <li><a href="#approach">Method</a></li>
-      <li><a href="cinema.html">Cinema Lab</a></li>
-    </ul>
-    <ul class="nav-right">
-      <li><a href="analyze.html">Investigate</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
+  <h1 class="wordmark" aria-label="SCARLET">SCARLET</h1>
 
-  <div class="hero-center">
-    <h1 class="word-row" id="wordRow" aria-label="SCARLET">
-      <span class="part part-left" aria-hidden="true">SCAR</span>
-      <div class="pill" id="pill" role="img" aria-label="Looping film of a floating island over sunset clouds">
-        <div class="pill-clip" id="pillClip">
-          <video class="scene" id="scene" muted loop playsinline preload="auto" poster="assets/scarlet-cinematic-hero.png">
-            <source src="media/scarlet-investigation.mp4" type="video/mp4">
-          </video>
-          <div class="pill-hairline" id="pillHairline"></div>
-        </div>
-        <span class="pill-icon icon-left" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M3 8h9a3 3 0 1 0-3-3M3 12h14a3 3 0 1 1-3 3M3 16h6"/></svg>
-        </span>
-        <button class="pill-icon icon-right" id="sound" type="button" aria-label="Toggle sound indicator" aria-pressed="true">
-          <svg viewBox="0 0 24 24"><path d="M4 9v6h3l5 4V5L7 9z"/><path class="wave w1" d="M16 9a4 4 0 0 1 0 6"/><path class="wave w2" d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-        </button>
-      </div>
-      <span class="part part-right" aria-hidden="true">LET</span>
-    </h1>
+  <p class="hero-blurb">SCARLET shows the pressure built into digital choices: urgency timers, hidden fees, pre-ticked boxes and cancellation mazes. Paste a page, read the evidence, and see fairer alternatives.</p>
+
+  <div class="hero-foot">
+    <a class="neonbar" href="analyze.html"><span class="arr" aria-hidden="true">↗</span>Start investigating<span class="arr" aria-hidden="true">↗</span></a>
   </div>
-
-  <footer class="foot">
-    <p class="blurb"><span class="drop" aria-hidden="true">S</span>carlet shows the pressure built into digital choices: urgency timers, hidden fees, pre-ticked boxes and cancellation mazes. Paste a page, read the evidence, and see fairer alternatives.</p>
-    <span class="foot-rule" aria-hidden="true"></span>
-    <div class="foot-actions">
-      <button class="replay" id="replay" type="button">Replay</button>
-      <a class="pill-button" href="analyze.html">Start investigating</a>
-    </div>
-  </footer>
-</section>
+</header>
 
 <main id="main">
-  <section class="section" id="capabilities" aria-labelledby="cap-title">
-    <p class="eyebrow">What SCARLET checks</p>
-    <h2 id="cap-title">Six things that quietly steer people</h2>
-    <div class="cap-grid reveal">
-      <article class="cap"><h3>Deceptive signals</h3><p>Urgency, hidden costs, forced continuity, roach-motel cancellation and privacy manipulation, each with the exact text that triggered it.</p></article>
-      <article class="cap"><h3>Choice balance</h3><p>Accept without a matching reject, hidden refusal controls, and marketing boxes that arrive already ticked.</p></article>
-      <article class="cap"><h3>Accessible names</h3><p>Buttons and links that have no name, and form fields with no label that a screen reader can announce.</p></article>
-      <article class="cap"><h3>Readable contrast</h3><p>Text colours checked against the WCAG 2.x 4.5:1 threshold, with the computed ratio shown.</p></article>
-      <article class="cap"><h3>Plain language</h3><p>A reading-level estimate for consent and cancellation text, flagged when it is harder than grade 12.</p></article>
-      <article class="cap"><h3>Evidence you can keep</h3><p>JSON and CSV export, print to PDF, a local history of scores, and VOID to explain and suggest fixes.</p></article>
-    </div>
-  </section>
 
-  <section class="section split" id="approach" aria-labelledby="approach-title">
-    <div>
-      <p class="eyebrow">Method</p>
-      <h2 id="approach-title">Evidence first, verdicts never</h2>
-      <p class="lede">Every signal shows its evidence, a confidence estimate and a recommendation. A score is a lead for review, not a legal finding or proof of intent.</p>
-    </div>
-    <ol class="steps">
-      <li><span>01</span><b>Paste</b> the visible text or HTML from the exact screen.</li>
-      <li><span>02</span><b>Analyse</b> it locally, in your browser.</li>
-      <li><span>03</span><b>Review</b> each signal against the live journey.</li>
-      <li><span>04</span><b>Export</b> the report or compare it with an earlier scan.</li>
-    </ol>
-  </section>
+<!-- ============ ABOUT (light) ============ -->
+<section class="light" id="about" aria-labelledby="about-title">
+  <div class="strip"><span class="sq">About this tool</span><span>Heuristic · Local</span></div>
 
-  <section class="section" id="preview" aria-labelledby="preview-title">
-    <div class="preview-heading reveal">
-      <p class="eyebrow">Signal preview</p>
-      <h2 id="preview-title">Select a signal to see what it means</h2>
+  <h2 class="sr" id="about-title">About SCARLET</h2>
+  <p class="lede" id="lede">SCARLET shows the pressure built into digital choices <span class="note">LOCAL<br>(BROWSER)</span><span class="rl arrow" aria-hidden="true"></span>urgency timers, hidden fees, pre-ticked boxes and cancellation mazes. Paste a page, read the evidence and see fairer alternatives. Every scan runs <span class="note">NO UPLOAD<br>(DEFAULT)</span><span class="rl" aria-hidden="true"></span>in your browser.</p>
+
+  <div class="row" aria-label="Scan steps">
+    <div class="rv" style="--d:0s"><span class="label">Paste</span></div>
+    <div class="rv" style="--d:.1s"><span class="label">Analyse</span></div>
+    <div class="rv" style="--d:.2s"><span class="label">Review</span></div>
+    <div class="rv" style="--d:.3s"><span class="label">Export</span></div>
+    <div class="rv hl" id="hlCell"><span class="label">Compare</span></div>
+  </div>
+
+  <div class="stats">
+    <article class="card rv" style="--d:0s">
+      <span class="num" data-to="6" data-pad="2">06</span>
+      <span class="cap label">Checks in every<br>SCARLET scan</span>
+    </article>
+    <article class="card rv" style="--d:.1s">
+      <span class="num" data-to="1">1</span>
+      <span class="cap label">Local browser scan,<br>no upload by default</span>
+    </article>
+    <article class="card rv" style="--d:.2s">
+      <span class="num" data-to="4">4</span>
+      <span class="cap label">Steps from pasted page<br>to exported report</span>
+    </article>
+  </div>
+</section>
+
+<!-- ============ CHECKS (light) ============ -->
+<section class="light" id="checks" aria-labelledby="cap-title" style="padding-top:0">
+  <div class="checks-head rv">
+    <p class="label sq" style="margin-bottom:1.5rem">What SCARLET checks</p>
+    <h2 class="display" id="cap-title">Six things that quietly steer people</h2>
+  </div>
+
+  <div class="cap-grid">
+    <article class="card rv" style="--d:0s"><h3>Deceptive signals</h3><p>Urgency, hidden costs, forced continuity, roach-motel cancellation and privacy manipulation, each with the exact text that triggered it.</p></article>
+    <article class="card rv" style="--d:.07s"><h3>Choice balance</h3><p>Accept without a matching reject, hidden refusal controls, and marketing boxes that arrive already ticked.</p></article>
+    <article class="card rv" style="--d:.14s"><h3>Accessible names</h3><p>Buttons and links that have no name, and form fields with no label that a screen reader can announce.</p></article>
+    <article class="card rv" style="--d:.21s"><h3>Readable contrast</h3><p>Text colours checked against the WCAG 2.x 4.5:1 threshold, with the computed ratio shown.</p></article>
+    <article class="card rv" style="--d:.28s"><h3>Plain language</h3><p>A reading-level estimate for consent and cancellation text, flagged when it is harder than grade 12.</p></article>
+    <article class="card rv" style="--d:.35s"><h3>Evidence you can keep</h3><p>JSON and CSV export, print to PDF, a local history of scores, and VOID to explain and suggest fixes.</p></article>
+  </div>
+
+  <div class="signal">
+    <div class="rv" role="group" aria-label="Signals">
+      <p class="label sq" style="padding:0 0 1rem">Signal preview</p>
+      <button type="button" class="pick mono" data-signal="addon" aria-pressed="true">Preselected add-on</button>
+      <button type="button" class="pick mono" data-signal="pricing" aria-pressed="false">Late fee disclosure</button>
+      <button type="button" class="pick mono" data-signal="cancel" aria-pressed="false">Unequal cancellation path</button>
     </div>
-    <div class="workspace-preview reveal">
-      <div class="signal-picker" role="group" aria-label="Signals">
-        <button type="button" data-signal="addon" class="selected">Preselected add-on</button>
-        <button type="button" data-signal="pricing">Late fee disclosure</button>
-        <button type="button" data-signal="cancel">Unequal cancellation path</button>
-      </div>
-      <div class="signal-detail" aria-live="polite">
+    <div class="detail rv" aria-live="polite" style="--d:.1s">
+      <div>
         <h3 id="signalTitle">Preselected add-on</h3>
-        <p id="signalDescription">An optional protection service appears selected by default. Confirm whether the choice is clear and whether opting out is equally accessible.</p>
-        <div class="confidence">
-          <span>Heuristic confidence <b id="signalConfidence">92%</b></span>
-          <div class="bar"><i id="confidenceBar" style="width:92%"></i></div>
-        </div>
+        <p id="signalDescription" style="margin-top:1rem">An optional protection service appears selected by default. Confirm whether the choice is clear and whether opting out is equally accessible.</p>
+      </div>
+      <div class="confidence">
+        <span class="label"><span>Heuristic confidence</span><b id="signalConfidence">92%</b></span>
+        <div class="bar"><i id="confidenceBar" style="width:92%"></i></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section cta" aria-labelledby="cta-title">
-    <div class="cta-copy reveal">
-      <h2 id="cta-title">Check a page before you agree to it</h2>
-      <p>Runs in your browser. Nothing is sent anywhere unless you turn on the optional backend.</p>
-      <a class="pill-button" href="analyze.html">Open the investigation console</a>
+<!-- ============ BOOKLET (ink, pinned on desktop) ============ -->
+<section class="booklet" id="booklet" aria-labelledby="bk-title">
+  <div class="pin" id="pin">
+    <canvas class="field" id="bookField" aria-hidden="true"></canvas>
+
+    <div class="bk-top">
+      <span class="mono sq">Six / Check suite</span>
+      <div class="seg" role="tablist" aria-label="Booklet section" id="tabs">
+        <span class="slab" id="slab" aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="true" data-tab="checks">Checks</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="method">Method</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="limits">Limits</button>
+      </div>
+      <button type="button" class="copy" id="copyBtn">Copy summary</button>
     </div>
-  </section>
+
+    <h2 class="bk-head" id="bk-title"><span class="l1">Evidence</span><span class="l2" id="line2">first.</span></h2>
+
+    <div class="bk-foot">
+      <div class="notes-wrap">
+        <span class="label sq">Liner notes</span>
+        <div class="notes" id="notes" tabindex="0" role="region" aria-label="Liner notes"></div>
+      </div>
+    </div>
+
+    <div class="bk-bottom">
+      <span class="mono sq">SCARLET / Check suite</span>
+      <span class="mono sq">Signal set 06</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPEC (neon) ============ -->
+<section class="spec green" id="spec" aria-labelledby="spec-title">
+  <div class="strip"><span class="sq" id="spec-title">SCARLET specification</span><span>Build 1.5.0</span></div>
+
+  <div class="spec-grid">
+    <div>
+      <dl class="defs rv">
+        <div class="d"><dt>Build</dt><dd><span>scarlet-ai-1.5.0</span><button type="button" class="copy" data-copy="scarlet-ai-1.5.0">Copy</button></dd></div>
+        <div class="d"><dt>Format</dt><dd>Static web app</dd></div>
+        <div class="d"><dt>Type</dt><dd>Heuristic scanner</dd></div>
+      </dl>
+      <dl class="defs rv" style="--d:.1s">
+        <div class="d"><dt>Input</dt><dd>Pasted text or sanitised HTML</dd></div>
+        <div class="d"><dt>Export</dt><dd>JSON, CSV, print to PDF</dd></div>
+        <div class="d"><dt>Backend</dt><dd>Optional, not in this ZIP</dd></div>
+      </dl>
+    </div>
+
+    <div class="box rv" style="--d:.1s">
+      <span class="crop c1" aria-hidden="true"></span><span class="crop c2" aria-hidden="true"></span>
+      <span class="crop c3" aria-hidden="true"></span><span class="crop c4" aria-hidden="true"></span>
+      <span class="giant" aria-hidden="true">S</span>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<footer class="site-foot" id="contact">
-  <p>SCARLET is a heuristic tool. Its findings are leads for human review and are not legal advice, a WCAG conformance audit or proof of intent.</p>
-  <p><a href="cinema.html">Cinema Lab</a> · <a href="analyze.html">Investigate</a> · <a href="#top">Back to top</a></p>
+<!-- ============ FOOTER (black) ============ -->
+<footer class="foot" id="contact">
+  <a class="neonbar" href="analyze.html"><span class="arr" aria-hidden="true">↗</span>Open the investigation console<span class="arr" aria-hidden="true">↗</span></a>
+  <div class="strip" style="border-color:var(--chalk)"><span class="sq">SCARLET / AI</span><a class="u mono sq" href="#top">Back to top</a></div>
+  <div class="foot-body">
+    <p>SCARLET is a heuristic tool. Its findings are leads for human review and are not legal advice, a WCAG conformance audit or proof of intent.</p>
+    <div class="foot-links"><a class="u" href="cinema.html">Cinema Lab</a><a class="u" href="analyze.html">Investigate</a></div>
+  </div>
 </footer>
 
-<script src="app.js" defer></script>
-<script type="module" src="motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.28/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = matchMedia('(max-width: 760px)');
+  const fine = matchMedia('(pointer: fine)');
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+  if (!reduce) document.documentElement.classList.add('motion');
+
+  // ---------- Smooth scroll (Lenis) ----------
+  let lenis = null;
+  if (!reduce && !narrow.matches && window.Lenis) {
+    lenis = new Lenis({ lerp: 0.12, smoothWheel: true, syncTouch: false });
+    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+  }
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href');
+    const target = id.length > 1 && $(id);
+    if (!target) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(target, { offset: 0 });
+    else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }));
+
+  // ---------- Progress bar ----------
+  const bar = $('.progress');
+  let queued = false;
+  const paintProgress = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paintProgress); } }, { passive: true });
+  paintProgress();
+
+  // ---------- Reveal on scroll, staggered ----------
+  if (!reduce) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    $$('.rv').forEach((el) => io.observe(el));
+  } else {
+    $$('.rv').forEach((el) => el.classList.add('in'));
+  }
+
+  // ---------- Lede: word-by-word reveal as it travels up ----------
+  const lede = $('#lede');
+  const splitWords = (el) => {
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const s = document.createElement('span');
+          s.className = 'word';
+          s.textContent = part;
+          frag.append(s);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.classList.contains('note')) {
+        n.classList.add('word');
+      } else if (n.nodeType === 1 && !n.classList.contains('rl')) {
+        walk(n);
+      }
+    });
+    walk(el);
+    return $$('.word', el);
+  };
+  const words = splitWords(lede);
+  const paintLede = () => {
+    if (reduce) return;
+    const r = lede.getBoundingClientRect();
+    const p = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35));
+    const lit = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('on', i < lit));
+  };
+  addEventListener('scroll', paintLede, { passive: true });
+  paintLede();
+
+  // ---------- Check row highlight: ink wipe ----------
+  const hl = $('#hlCell');
+  if (!reduce) {
+    const io2 = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io2.disconnect(); } });
+    }, { threshold: 0.6 });
+    io2.observe(hl);
+  } else hl.classList.add('in');
+
+  // ---------- Count-up numbers ----------
+  const counts = $$('.num');
+  const countUp = (el) => {
+    const to = Number(el.dataset.to);
+    const pad = Number(el.dataset.pad || 0);
+    const fmt = (v) => String(Math.round(v)).padStart(pad, '0');
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = clamp((now - t0) / 1500);
+      el.textContent = fmt(to * easeOutQuart(t));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  if (!reduce) {
+    const io3 = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { countUp(e.target); io3.unobserve(e.target); } });
+    }, { threshold: 0.4 });
+    counts.forEach((el) => { el.textContent = el.dataset.pad ? '0'.repeat(Number(el.dataset.pad)) : '0'; io3.observe(el); });
+  }
+
+  // ---------- Scattered text field ----------
+  const mulberry32 = (seed) => () => {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  class Field {
+    constructor(canvas, src, seed) {
+      this.c = canvas;
+      this.x = canvas.getContext('2d');
+      this.src = src;
+      this.seed = seed;
+      this.m = { x: 0, y: 0, on: false };
+      this.shock = null;
+      this.awake = false;
+      this.visible = true;
+      this.build();
+    }
+    setSource(src) { this.src = src; this.build(); this.draw(); }
+    build() {
+      const box = this.c.parentElement.getBoundingClientRect();
+      this.W = box.width; this.H = box.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      this.c.width = Math.round(this.W * dpr);
+      this.c.height = Math.round(this.H * dpr);
+      this.x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const fs = 0.78 * rootPx;
+      const lh = fs * 1.75;
+      const cw = fs * 0.6;
+      this.font = `${fs}px "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace`;
+      const pad = clamp(innerWidth * 0.022, 16, 32);
+      const gap = 32;
+      const cols = this.W < 760 ? 2 : 4;
+      const colW = (this.W - pad * 2 - gap * (cols - 1)) / cols;
+      const perCol = Math.floor(colW / cw);
+      const rnd = mulberry32(this.seed);
+      const src = this.src.replace(/\s+/g, ' ').trim();
+      let cur = 0;
+      const take = (n) => { let out = ''; while (out.length < n) { out += src[cur % src.length]; cur++; } return out; };
+      this.parts = [];
+      for (let c = 0; c < cols; c++) {
+        const x0 = pad + c * (colW + gap);
+        const lines = Math.ceil(this.H / lh) + 1;
+        for (let li = 0; li < lines; li++) {
+          const y = (li + 1) * lh;
+          if (rnd() < 0.08) continue;                       // blank line
+          const len = Math.floor(perCol * (0.55 + rnd() * 0.45));
+          const indent = rnd() < 0.25 ? Math.floor(rnd() * 6) : 0;
+          let t = ' '.repeat(indent) + take(Math.max(1, len - indent));
+          if (rnd() < 0.3) { const p = Math.floor(rnd() * t.length); t = t.slice(0, p) + ' '.repeat(6 + Math.floor(rnd() * 13)) + t.slice(p); }
+          if (rnd() < 0.1) t = t.slice(0, Math.floor(t.length * (0.5 + rnd() * 0.4)));   // truncated
+          t = t.slice(0, perCol);
+          for (let k = 0; k < t.length; k++) {
+            const ch = t[k];
+            if (ch === ' ' || rnd() < 0.035) continue;      // gaps and dropped characters
+            const hx = x0 + k * cw;
+            this.parts.push({ hx, hy: y, x: hx, y, vx: 0, vy: 0, ch });
+          }
+        }
+      }
+    }
+    step() {
+      const R = 150, R2 = R * R, K = 2.4;
+      const now = performance.now();
+      const sh = this.shock;
+      const age = sh ? now - sh.t : Infinity;
+      const shockOn = sh && age < 900;
+      let active = false;
+      for (const p of this.parts) {
+        let fx = 0, fy = 0;
+        if (this.m.on) {
+          const dx = p.x - this.m.x, dy = p.y - this.m.y, d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > 0.01) {
+            const d = Math.sqrt(d2), f = (1 - d / R) * (1 - d / R) * K;
+            fx += dx / d * f; fy += dy / d * f;
+          }
+        }
+        if (shockOn) {
+          const dx = p.x - sh.x, dy = p.y - sh.y, d2 = dx * dx + dy * dy, rad = 260;
+          if (d2 < rad * rad && d2 > 0.01) {
+            const d = Math.sqrt(d2), f = (1 - d / rad) * (1 - d / rad) * K * 5 * (1 - age / 900);
+            fx += dx / d * f; fy += dy / d * f;
+          }
+        }
+        p.vx = (p.vx + fx + (p.hx - p.x) * 0.05) * 0.84;
+        p.vy = (p.vy + fy + (p.hy - p.y) * 0.05) * 0.84;
+        p.x += p.vx; p.y += p.vy;
+        if (Math.abs(p.vx) > 0.01 || Math.abs(p.vy) > 0.01 || Math.abs(p.x - p.hx) > 0.05 || Math.abs(p.y - p.hy) > 0.05) active = true;
+      }
+      if (shockOn) active = true;
+      if (sh && age >= 900) this.shock = null;
+      return active;
+    }
+    draw() {
+      const x = this.x;
+      x.clearRect(0, 0, this.W, this.H);
+      x.font = this.font;
+      x.textBaseline = 'alphabetic';
+      for (const p of this.parts) {
+        const d = Math.hypot(p.x - p.hx, p.y - p.hy);
+        x.fillStyle = d < 1.2 ? 'rgba(241,241,238,.17)' : d < 6 ? 'rgba(241,241,238,.45)' : d < 14 ? 'rgba(0,255,31,.65)' : '#00ff1f';
+        x.fillText(p.ch, p.x, p.y);
+      }
+    }
+    kick() {
+      if (this.awake || !this.visible || reduce) return;
+      this.awake = true;
+      requestAnimationFrame(() => this.tick());
+    }
+    tick() {
+      const active = this.step();
+      this.draw();
+      if (active) requestAnimationFrame(() => this.tick());
+      else this.awake = false;
+    }
+  }
+
+  const fields = [];
+  const heroField = new Field($('#heroField'), 'SCARLET shows the pressure built into digital choices. Urgency timers, hidden fees, pre-ticked boxes and cancellation mazes. Paste a page, read the evidence and see fairer alternatives. Runs in your browser. Nothing is sent unless you turn on the optional backend.', 3);
+  fields.push(heroField);
+  const bookField = new Field($('#bookField'), '', 7);
+  fields.push(bookField);
+  heroField.draw(); bookField.draw();
+
+  if (!reduce && fine.matches) {
+    addEventListener('pointermove', (e) => {
+      for (const f of fields) {
+        const r = f.c.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height;
+        f.m.on = inside;
+        if (inside) { f.m.x = x; f.m.y = y; f.kick(); }
+      }
+    }, { passive: true });
+    addEventListener('pointerleave', () => fields.forEach((f) => { f.m.on = false; }));
+    addEventListener('pointerdown', (e) => {
+      for (const f of fields) {
+        const r = f.c.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        if (x >= 0 && y >= 0 && x <= r.width && y <= r.height) { f.shock = { x, y, t: performance.now() }; f.kick(); }
+      }
+    });
+  }
+  // Only animate fields while they are on screen.
+  const visIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const f = fields.find((ff) => ff.c === e.target);
+    if (f) { f.visible = e.isIntersecting; if (f.visible) f.kick(); }
+  }));
+  fields.forEach((f) => visIO.observe(f.c));
+  let rT;
+  addEventListener('resize', () => {
+    clearTimeout(rT);
+    rT = setTimeout(() => { fields.forEach((f) => f.build()); fields.forEach((f) => f.draw()); measureHead(); paintHead(); }, 150);
+  });
+
+  // ---------- Booklet: tabs, notes, copy ----------
+  const TABS = {
+    checks: { label: 'Checks', text: '01 DECEPTIVE SIGNALS — Urgency, hidden costs, forced continuity, roach-motel cancellation\n02 CHOICE BALANCE — Accept without a matching reject, hidden refusals, pre-ticked boxes\n03 ACCESSIBLE NAMES — Unnamed buttons and links, unlabelled form fields\n04 READABLE CONTRAST — WCAG 2.x 4.5:1 with the computed ratio shown\n05 PLAIN LANGUAGE — Reading-level estimate, flagged above grade 12\n06 EVIDENCE — JSON and CSV export, print to PDF, local history, VOID' },
+    method: { label: 'Method', text: 'Evidence first, verdicts never.\nPaste the visible text or HTML from the exact screen.\nSCARLET analyses it locally, in your browser.\nReview each signal against the live journey, then export the report or compare it with an earlier scan.' },
+    limits: { label: 'Limits', text: 'A score is a lead for review, not a legal finding or proof of intent.\nSCARLET is a heuristic tool, not legal advice or a WCAG conformance audit.\nThe static scanner reads only the content you supply. A URL alone is not fetched.' }
+  };
+  const tabBtns = $$('#tabs [role="tab"]');
+  const slab = $('#slab');
+  const notes = $('#notes');
+  let activeTab = 'checks';
+  const setTab = (key, btn) => {
+    activeTab = key;
+    const i = tabBtns.indexOf(btn);
+    tabBtns.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+    slab.style.transform = `translateX(${i * 100}%)`;
+    slab.style.setProperty('--slab', 'var(--chalk)');
+    notes.textContent = TABS[key].text;
+    notes.scrollTop = 0;
+    bookField.setSource(TABS[key].text);
+  };
+  tabBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab, b)));
+  setTab('checks', tabBtns[0]);
+
+  const copyBtn = $('#copyBtn');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(TABS[activeTab].text);
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy summary'; }, 1600);
+    } catch (_) { /* clipboard unavailable: keep label */ }
+  });
+
+  // Headline: "first." slides right until it sits 32px from the right edge (desktop only).
+  const line2 = $('#line2');
+  const pin = $('#pin');
+  const booklet = $('#booklet');
+  let travel = 0;
+  const measureHead = () => {
+    line2.style.transform = 'none';
+    const base = line2.getBoundingClientRect().right;
+    travel = Math.max(0, innerWidth - 32 - base);
+  };
+  const paintHead = () => {
+    if (narrow.matches || reduce) { line2.style.transform = 'none'; return; }
+    const r = booklet.getBoundingClientRect();
+    const p = clamp(-r.top / (r.height - innerHeight));
+    const t = smoother(clamp(p / 0.6));
+    line2.style.transform = `translateX(${(travel * t).toFixed(1)}px)`;
+  };
+  measureHead();
+  addEventListener('scroll', paintHead, { passive: true });
+  paintHead();
+
+  // ---------- Signal preview ----------
+  const signalDetails = {
+    addon: { title: 'Preselected add-on', description: 'An optional protection service appears selected by default. Confirm whether the choice is clear and whether opting out is equally accessible.', confidence: 92 },
+    pricing: { title: 'Late fee disclosure', description: 'An additional fee may only become visible late in checkout. Compare the advertised price with the final payable amount and capture the point where the fee appears.', confidence: 88 },
+    cancel: { title: 'Unequal cancellation path', description: 'The cancellation journey may require more steps than signup. Compare both paths and verify whether extra steps create avoidable friction.', confidence: 76 }
+  };
+  const picks = $$('[data-signal]');
+  picks.forEach((b) => b.addEventListener('click', () => {
+    const item = signalDetails[b.dataset.signal];
+    picks.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+    $('#signalTitle').textContent = item.title;
+    $('#signalDescription').textContent = item.description;
+    $('#signalConfidence').textContent = `${item.confidence}%`;
+    $('#confidenceBar').style.width = `${item.confidence}%`;
+  }));
+
+  // ---------- Spec copy buttons ----------
+  $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const label = b.textContent;
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy);
+      b.textContent = 'Copied';
+      setTimeout(() => { b.textContent = label; }, 1600);
+    } catch (_) { /* keep label */ }
+  }));
+})();
+</script>
 </body>
 </html>
